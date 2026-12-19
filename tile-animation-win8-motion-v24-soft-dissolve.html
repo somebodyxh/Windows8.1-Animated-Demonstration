@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html><!--
+
+Copyright (c) 2025 Ji Luo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software,
+and
+to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions of the Software.
+
+https://www.bilibili.com/video/BV1FeGmzUEPX
+
+THE SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH
+THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--><head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
+<meta name="IE_RM_OFF" content="true" />
+<style>
+*
+{
+  font-family: inherit;
+  -moz-box-sizing: inherit;
+  -webkit-box-sizing: inherit;
+  box-sizing: inherit;
+  -ms-high-contrast-adjust: inherit;
+}
+html
+{
+  -ms-high-contrast-adjust: auto;
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+html, body
+{
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 0;
+  margin: 0;
+}
+
+/*
+
+I consider there to be a bug in Chromium's implementation of view transition API.
+If I remove the "clipping rectangles" or skip setting their Z indices,
+then during the transition, Microsoft Edge 135.0.3179.85 (Official build) (64-bit)
+will show the background images and the tiles without clipping
+(i.e., they show out of the bounding box of ".immersive-launcher").
+The solid-colored cells/rows ensure those are hidden.
+
+*/
+
+.body-table { display: table; width: 100%; }
+.body-row { display: table-row; background: #ffffff; }
+.body-cell { display: table-cell; background: #ffffff; }
+.body-cell-top { height: 120px; }
+.body-cell-left { width: auto; }
+.body-cell-right { width: auto; }
+.body-cell-bottom { height: 20px; }
+.body-cell-clip1, .body-cell-clip2, .body-cell-clip3, .body-cell-clip4
+{
+  position: relative;
+  z-index: 2;
+}
+
+.computer-screen
+{
+  display: table-cell;
+  width: 1366px;
+  height: 768px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/*
+The styling of Windows 8 immersive launcher is not precise.
+I simply looked at screenshots and looked up some colors.
+*/
+
+.immersive-launcher
+{
+  position: relative;
+  z-index: 1;
+  width: 1366px;
+  height: 768px;
+  user-select: none;
+  background-color: #180052;
+}
+.immersive-launcher.hidden-launcher { display: none; }
+.immersive-launcher-subject
+{
+  position: absolute;
+  z-index: 2;
+  left: 120px;
+  top: 56px;
+  width: 240px;
+  height: 56px;
+  line-height: 56px;
+  font-size: 48px;
+  font-family: 'Segoe UI Semilight', 'Segoe UI', sans-serif;
+  font-weight: 300;
+  color: #ffffff;
+}
+.immersive-launcher-user
+{
+  position: absolute;
+  z-index: 2;
+  right: 80px;
+  top: 56px;
+  height: 56px;
+}
+.immersive-launcher-avatar
+{
+  display: block;
+  float: right;
+  width: 56px;
+  height: 56px;
+}
+.immersive-launcher-name
+{
+  display: block;
+  float: left;
+  height: 56px;
+  padding-right: 12px;
+  font-family: 'Segoe UI Semilight', 'Segoe UI', sans-serif;
+  font-weight: 300;
+  text-align: right;
+  color: #ffffff;
+}
+.immersive-launcher-given-name
+{
+  display: block;
+  height: 28px;
+  line-height: 28px;
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+.immersive-launcher-family-name
+{
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  font-size: 16px;
+}
+.immersive-launcher-scrollable
+{
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  perspective: 1px;
+}
+.immersive-launcher-bg
+{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: -10px;
+  transform: translateZ(-4px) scale(5);
+  width: 6830px;
+  background-image: url("file:///C:/Users/GL/OneDrive/Pictures/Windows 8 Images/10013.png");
+  background-position-x: 0;
+  background-position-y: 0;
+  background-repeat: repeat-x;
+}
+.immersive-launcher-fg
+{
+  position: absolute;
+  top: 0;
+  left: 120px;
+  padding-top: 168px;
+  height: 650px;
+}
+.tile-column
+{
+  width: 238px;
+  height: 100%;
+  padding-left: 80px;
+  column-width: 158px;
+  column-gap: 0;
+  column-rule-width: 0;
+  column-fill: auto;
+}
+.tile-square
+{
+  padding: 2px;
+  background: transparent;
+  width: 154px;
+  height: 154px;
+  margin: 0 84px 4px -80px;
+}
+.tile-square:hover
+{
+  background: rgba(255, 255, 255, 0.3);
+}
+/* Depending on where the tile is pressed, the effect is different! */
+.tile-pressed { transform: perspective(1px) scale(1.92) translateZ(-1px); transform-origin: center center; }
+.tile-pressed-n { transform: perspective(1px) rotateX(0.01deg) scale(2) translateZ(-1px); transform-origin: center bottom; }
+.tile-pressed-e { transform: perspective(1px) rotateY(0.01deg) scale(2) translateZ(-1px); transform-origin: left center; }
+.tile-pressed-w { transform: perspective(1px) rotateY(-0.01deg) scale(2) translateZ(-1px); transform-origin: right center; }
+.tile-pressed-s { transform: perspective(1px) rotateX(-0.01deg) scale(2) translateZ(-1px); transform-origin: center top; }
+.tile-pressed-ne { transform: perspective(1px) rotateX(0.01deg) rotateY(0.01deg) scale(2.04) translateZ(-1px); transform-origin: left bottom; }
+.tile-pressed-nw { transform: perspective(1px) rotateX(0.01deg) rotateY(-0.01deg) scale(2.04) translateZ(-1px); transform-origin: right bottom; }
+.tile-pressed-se { transform: perspective(1px) rotateX(-0.01deg) rotateY(0.01deg) scale(2.04) translateZ(-1px); transform-origin: left top; }
+.tile-pressed-sw { transform: perspective(1px) rotateX(-0.01deg) rotateY(-0.01deg) scale(2.04) translateZ(-1px); transform-origin: right top; }
+.tile-face
+{
+  width: 150px;
+  height: 150px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+/* v7: only a flat-color surface participates in the large connected
+   transition.  Text/icons stay as live DOM and are never bitmap-scaled. */
+.tile-launch-surface
+{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: inherit;
+  pointer-events: none;
+}
+.tile-shine
+{
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 6px;
+  background: linear-gradient(60deg, rgba(0, 0, 0, 0.1) 0%, rgba(255, 255, 255, 0.15) 100%);
+}
+.tile-icon
+{
+  width: 64px;
+  height: 64px;
+  margin: 21px auto;
+}
+.tile-subject
+{
+  height: 24px;
+  padding-left: 14px;
+  padding-top: 8px;
+  line-height: 16px;
+  font-size: 14px;
+  font-family: 'Segoe UI Semilight', 'Segoe UI', sans-serif;
+  font-weight: 300;
+}
+
+.immersive-app
+{
+  position: relative;
+  z-index: 1;
+  user-select: none;
+  width: 1366px;
+  height: 768px;
+  overflow: hidden;
+}
+.app-launch-surface
+{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: inherit;
+  pointer-events: none;
+}
+.immersive-app { display: none; }
+.immersive-app.active-app { display: block; }
+.immersive-app-splash
+{
+  position: absolute;
+  z-index: 1;
+  top: 234px;
+  left: 373px;
+  width: 620px;
+  height: 300px;
+}
+
+.tile-edge .tile-icon::after,
+.tile-message .tile-icon::after,
+.tile-store .tile-icon::after,
+.tile-people .tile-icon::after
+{
+  display: block;
+  height: 64px;
+  overflow: hidden;
+  font-size: 108px;
+  font-family:'Segoe UI', sans-serif;
+  font-weight: bold;
+  line-height: 32px;
+  text-align: center;
+}
+.app-edge .immersive-app-splash::after,
+.app-message .immersive-app-splash::after,
+.app-store .immersive-app-splash::after,
+.app-people .immersive-app-splash::after
+{
+  display: block;
+  margin-top: 50px;
+  height: 200px;
+  overflow: hidden;
+  font-size: 256px;
+  font-family:'Segoe UI', sans-serif;
+  font-weight: bold;
+  line-height: 128px;
+  text-align: center;
+}
+
+.tile-edge .tile-face, .app-edge { background: #1e90ff; color: #ffffff; }
+.tile-edge .tile-icon::after, .app-edge .immersive-app-splash::after { content: 'e'; }
+
+.tile-store .tile-face, .app-store { background: #008a00; color: #ffffff; }
+.tile-store .tile-icon::after, .app-store .immersive-app-splash::after { content: 's'; }
+
+.tile-message .tile-face, .app-message { background: #8c0095; color: #ffffff; }
+.tile-message .tile-icon::after, .app-message .immersive-app-splash::after { content: 'm'; }
+.tile-message .tile-icon::after { font-size: 72px; line-height: 52px; }
+
+.tile-people .tile-face, .app-people { background: #d24726; color: #ffffff; }
+.tile-people .tile-icon::after, .app-people .immersive-app-splash::after { content: 'p'; }
+.tile-people .tile-icon::after { font-size: 72px; }
+.app-people .immersive-app-splash::after { font-size: 200px; line-height: 160px; margin-top: 20px; padding-bottom: 20px; }
+
+.body-cell-clip1 { view-transition-name: launcher_clip1; }
+.body-cell-clip2 { view-transition-name: launcher_clip2; }
+.body-cell-clip3 { view-transition-name: launcher_clip3; }
+.body-cell-clip4 { view-transition-name: launcher_clip4; }
+.immersive-launcher { view-transition-name: launcher; }
+.immersive-launcher-subject { view-transition-name: launcher_subject; }
+.immersive-launcher-user { view-transition-name: launcher_user; }
+.immersive-launcher-bg { view-transition-name: launcher_bg; }
+.immersive-launcher-fg { view-transition-name: launcher_fg; }
+.active-tile { view-transition-name: none; }
+.tile-launch-surface, .app-launch-surface { view-transition-name: none; }
+
+* { view-transition-capture-mode: flat; }
+:root {
+  view-transition-name: none;
+  --win8-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --win8-press: 167ms;
+  --win8-fade-in: 170ms;
+  --win8-fade-out: 117ms;
+  --win8-content: 550ms;
+  --win8-page: 1000ms;
+  --win8-stagger: 83ms;
+}
+
+/*
+  Motion study based on Microsoft's Windows 8 / WinJS animation vocabulary.
+  Public WinJS metrics used here:
+    pointerDown / pointerUp: 167 ms, scale(.975)
+    exitContent / exitPage opacity: 117 ms
+    enterContent: 40 px / 550 ms + 170 ms opacity
+    enterPage: 100 px / 1000 ms + 170 ms opacity, 83 ms stagger
+    easing: cubic-bezier(0.1, 0.9, 0.2, 1)
+
+  The private Start-screen shell launch choreography was not published as a
+  CSS recipe.  Instead of inventing a multi-stage card flip, this version uses
+  one continuous shared surface: the pressed tile face and the app are the
+  same View Transition object.  That follows Microsoft's guidance that motion
+  should preserve relationship, continuity and orientation.
+*/
+
+/* Pointer feedback: keep the Start tile's directional feel, but make the
+   deformation small and continuous.  The scale and duration come directly
+   from WinJS pointerDown/pointerUp; the slight directional tilt is only a
+   shell-style approximation. */
+.tile-square {
+  transition: transform var(--win8-press) var(--win8-ease);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tile-pressed {
+  transform: perspective(700px) scale(0.975);
+  transform-origin: center center;
+}
+.tile-pressed-n {
+  transform: perspective(700px) rotateX(-1.2deg) scale(0.978);
+  transform-origin: center bottom;
+}
+.tile-pressed-e {
+  transform: perspective(700px) rotateY(1.2deg) scale(0.978);
+  transform-origin: left center;
+}
+.tile-pressed-w {
+  transform: perspective(700px) rotateY(-1.2deg) scale(0.978);
+  transform-origin: right center;
+}
+.tile-pressed-s {
+  transform: perspective(700px) rotateX(1.2deg) scale(0.978);
+  transform-origin: center top;
+}
+.tile-pressed-ne {
+  transform: perspective(700px) rotateX(-0.9deg) rotateY(0.9deg) scale(0.98);
+  transform-origin: left bottom;
+}
+.tile-pressed-nw {
+  transform: perspective(700px) rotateX(-0.9deg) rotateY(-0.9deg) scale(0.98);
+  transform-origin: right bottom;
+}
+.tile-pressed-se {
+  transform: perspective(700px) rotateX(0.9deg) rotateY(0.9deg) scale(0.98);
+  transform-origin: left top;
+}
+.tile-pressed-sw {
+  transform: perspective(700px) rotateX(0.9deg) rotateY(-0.9deg) scale(0.98);
+  transform-origin: right top;
+}
+
+
+
+/* -------------------------------------------------------------------------
+   Top-level Start -> app launch — v19 camera + seam continuity fix
+
+   v10's real bug was visual, not just timing: CreateLaunchProxy() created only
+   a solid-color face, then hid the real tile immediately.  The first thing the
+   eye saw was therefore a blue/green/purple rectangle, not the tile turning
+   into the app.
+
+   v13 keeps the two Turnstile phases and their separate real visuals:
+     OUTGOING: a live DOM clone of the clicked tile face (icon + label + shine)
+     INCOMING: a live DOM clone of the app splash surface
+
+   The two surfaces meet at the same interpolated rectangle.  Geometry and
+   rotation are still separate nested transforms so the hinge does not fight
+   the source->destination interpolation.  Text is never taken from a bitmap
+   ViewTransition snapshot.
+   ------------------------------------------------------------------------- */
+:root {
+  --shell-launch-perspective: 3000px; /* v19: Chromium can clip the native 1366px incoming plane while it is nearly edge-on when the camera is too close.  3000px keeps the whole proxy in front of the near plane; the 12ms overlap below prevents a one-frame handoff hole. */
+}
+
+.immersive-app {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.tile-square.shell-transition-source-hidden {
+  visibility: hidden !important;
+}
+
+/* During the top-level proxy flip, the real app must not paint underneath it.
+   Otherwise the full-screen splash masks the incoming 3D surface and makes the
+   flip look as if it suddenly changes direction / becomes a flat color field. */
+.immersive-app.shell-real-hidden {
+  visibility: hidden !important;
+}
+
+.shell-launch-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: var(--shell-launch-perspective);
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  contain: layout paint;
+}
+
+.shell-motion-object {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.shell-motion-hinge {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.shell-motion-visual {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0.01px);
+  will-change: opacity;
+}
+
+/* Outgoing surface: exact tile DOM, at the tile's native dimensions. */
+.shell-tile-object .shell-tile-visual,
+.shell-tile-object .tile-face {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.shell-tile-object .tile-face {
+  box-sizing: border-box;
+}
+
+/* Incoming surface: exact app splash DOM at native full-screen dimensions. */
+.shell-app-object {
+  width: 100%;
+  height: 100%;
+}
+.shell-app-visual {
+  width: 100%;
+  height: 100%;
+  color: #fff;
+}
+.shell-app-visual .immersive-app-splash {
+  display: block;
+  opacity: 1;
+}
+
+.immersive-app:not(.app-ready) .app-shell { pointer-events: none; }
+
+/* v24: soft dissolve reveal. During the handoff from the full-screen proxy
+   to the real app, suppress the ordinary CSS transitions; ShowInitialPage()
+   drives a short splash impact plus staggered content reveal with WAAPI. */
+.immersive-app.cinematic-reveal .immersive-app-splash,
+.immersive-app.cinematic-reveal .app-shell {
+  transition: none !important;
+}
+.immersive-app.cinematic-reveal .app-shell { pointer-events: none !important; }
+
+/* -------------------------------------------------------------------------
+   Classic Microsoft Turnstile page-navigation study
+
+   This internal page navigation now follows the archived Microsoft Windows
+   Phone Toolkit storyboards rather than the WinJS enterPage slide:
+
+     ForwardOut : RotationY   0 -> +50 deg, 250 ms, Exponential EaseIn (6)
+     ForwardIn  : RotationY -80 ->   0 deg, 350 ms, Exponential EaseOut (6)
+     BackwardOut: RotationY   0 -> -80 deg, 250 ms, Exponential EaseIn (6)
+     BackwardIn : RotationY +50 ->   0 deg, 350 ms, Exponential EaseOut (6)
+
+   The toolkit sets PlaneProjection.CenterOfRotationX = 0, so the hinge is the
+   LEFT EDGE of the page. Opacity is intentionally almost binary: an incoming
+   page becomes visible in the first 10 ms; an outgoing page stays opaque until
+   240 ms and disappears at 250 ms. This is why the original motion reads as a
+   physical turnstile rather than a generic cross-fade.
+   ------------------------------------------------------------------------- */
+:root {
+  --win8-page-exit: 117ms;       /* retained for app chrome -> Start */
+  --turnstile-out: 250ms;
+  --turnstile-in: 350ms;
+}
+
+.immersive-app-splash {
+  transition: opacity var(--win8-page-exit) linear;
+}
+.immersive-app.app-ready .immersive-app-splash {
+  opacity: 0;
+}
+.app-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(40px);
+  pointer-events: none;
+  transition: opacity var(--win8-page-exit) linear, transform var(--win8-page-exit) linear;
+  overflow: hidden;
+  font-family: 'Segoe UI Semilight', 'Segoe UI', sans-serif;
+  color: #fff;
+}
+.immersive-app.app-ready .app-shell {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  transition: opacity var(--win8-fade-in) linear, transform var(--win8-content) var(--win8-ease);
+}
+.app-topbar {
+  position: absolute;
+  left: 118px;
+  right: 74px;
+  top: 54px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  z-index: 5;
+}
+.app-back-start {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(255,255,255,.92);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font: 300 30px/32px 'Segoe UI Symbol','Segoe UI',sans-serif;
+  padding: 0 0 4px 0;
+  cursor: pointer;
+  opacity: .94;
+}
+.app-back-start:hover { background: rgba(255,255,255,.16); }
+.app-title {
+  font-size: 42px;
+  line-height: 56px;
+  font-weight: 300;
+  letter-spacing: -.4px;
+}
+.app-page-indicator {
+  margin-left: auto;
+  font-size: 15px;
+  font-family: 'Segoe UI', sans-serif;
+  opacity: .8;
+}
+.app-pager-controls {
+  position: absolute;
+  right: 74px;
+  bottom: 48px;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+}
+.app-pager-button {
+  width: 48px;
+  height: 38px;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(0,0,0,.08);
+  color: #fff;
+  font: 300 27px/30px 'Segoe UI Symbol','Segoe UI',sans-serif;
+  cursor: pointer;
+  padding: 0 0 3px 0;
+}
+.app-pager-button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+.app-pager-button:disabled { opacity: .28; cursor: default; }
+
+.app-page-viewport {
+  position: absolute;
+  left: 120px;
+  right: 78px;
+  top: 154px;
+  bottom: 104px;
+  overflow: visible;
+  perspective: 900px;
+  perspective-origin: 0% 50%;
+  transform-style: preserve-3d;
+}
+.app-page {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 1;
+  transform: rotateY(0deg);
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.app-page.current { display: block; }
+.page-motion-group {
+  position: relative;
+}
+.page-kicker {
+  margin: 0 0 6px 0;
+  font: 300 18px/1.4 'Segoe UI', sans-serif;
+  opacity: .82;
+}
+.page-heading {
+  margin: 0;
+  font-size: 52px;
+  line-height: 1.12;
+  font-weight: 300;
+  letter-spacing: -.8px;
+}
+.page-copy {
+  width: 690px;
+  margin: 28px 0 0 0;
+  font: 300 21px/1.5 'Segoe UI', sans-serif;
+  opacity: .92;
+}
+.page-cards {
+  display: flex;
+  gap: 18px;
+  margin-top: 40px;
+}
+.page-card {
+  width: 220px;
+  height: 142px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.26);
+  background: rgba(255,255,255,.10);
+  font-family: 'Segoe UI', sans-serif;
+}
+.page-card strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+.page-card span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: .76;
+}
+.page-hint {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font: 300 14px/1.4 'Segoe UI', sans-serif;
+  opacity: .58;
+}
+</style>
+</head><body>
+<div class="body-table">
+<div class="body-row body-cell-clip1"><div class="body-cell"></div><div class="body-cell body-cell-top"></div><div class="body-cell"></div></div>
+<div class="body-row"><div class="body-cell body-cell-left body-cell-clip2"></div>
+<div class="computer-screen">
+<div class="immersive-launcher">
+<div class="immersive-launcher-subject">Start</div>
+<div class="immersive-launcher-user">
+<img class="immersive-launcher-avatar" width="56" height="56" src="file:///C:/Users/GL/OneDrive/Pictures/Windows 8 Images/user.png" />
+<div class="immersive-launcher-name">
+<span class="immersive-launcher-given-name">Irving</span>
+<span class="immersive-launcher-family-name">Bailiff</span>
+</div>
+</div>
+<div class="immersive-launcher-scrollable">
+<div class="immersive-launcher-bg"></div>
+<div class="immersive-launcher-fg">
+<div class="tile-column">
+  <!-- Horrible accessibility. Should be tabbable and handle Enter/Space activation. -->
+  <div class="tile-square tile-edge" data-app="edge"><div class="tile-face"><div class="tile-launch-surface" aria-hidden="true"></div><div class="tile-shine">
+    <div class="tile-icon"></div>
+    <div class="tile-subject">Spartan</div>
+  </div></div></div>
+  <div class="tile-square tile-store" data-app="store"><div class="tile-face"><div class="tile-launch-surface" aria-hidden="true"></div><div class="tile-shine">
+    <div class="tile-icon"></div>
+    <div class="tile-subject">Store</div>
+  </div></div></div>
+  <div class="tile-square tile-message" data-app="message"><div class="tile-face"><div class="tile-launch-surface" aria-hidden="true"></div><div class="tile-shine">
+    <div class="tile-icon"></div>
+    <div class="tile-subject">Messaging</div>
+  </div></div></div>
+  <div class="tile-square tile-people" data-app="people"><div class="tile-face"><div class="tile-launch-surface" aria-hidden="true"></div><div class="tile-shine">
+    <div class="tile-icon"></div>
+    <div class="tile-subject">People</div>
+  </div></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="immersive-app app-edge">
+  <div class="app-launch-surface" aria-hidden="true"></div>
+  <div class="immersive-app-splash"></div>
+  <div class="app-shell" data-current-page="0">
+    <div class="app-topbar">
+      <button class="app-back-start" type="button" aria-label="Back to Start">←</button>
+      <div class="app-title">Spartan</div>
+      <div class="app-page-indicator">1 / 3</div>
+    </div>
+    <div class="app-page-viewport"><section class="app-page current" data-page="0">
+  <div class="page-motion-group"><div class="page-kicker">Overview</div><h1 class="page-heading">Browse</h1></div>
+  <div class="page-motion-group"><p class="page-copy">This page now uses Microsoft's classic Turnstile: the surface rotates in 3D around its left edge instead of sliding flat across the screen.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>First group</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>Second group</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Third group</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="1">
+  <div class="page-motion-group"><div class="page-kicker">Details</div><h1 class="page-heading">Structure</h1></div>
+  <div class="page-motion-group"><p class="page-copy">The archived toolkit sets PlaneProjection.CenterOfRotationX = 0, so the page behaves like a rigid surface hinged to its left edge.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>Left-edge hinge</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>3D projection</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Direction-aware</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="2">
+  <div class="page-motion-group"><div class="page-kicker">Motion</div><h1 class="page-heading">Fast + fluid</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Forward navigation rotates the old page 0→+50° in 250 ms, then brings the new page -80→0° in 350 ms with ExponentialEase exponent 6.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>250 ms out</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>10 ms reveal</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>350 ms in</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section></div>
+    <div class="app-pager-controls">
+      <button class="app-pager-button app-page-prev" type="button" aria-label="Previous page" disabled>‹</button>
+      <button class="app-pager-button app-page-next" type="button" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+<div class="immersive-app app-store">
+  <div class="app-launch-surface" aria-hidden="true"></div>
+  <div class="immersive-app-splash"></div>
+  <div class="app-shell" data-current-page="0">
+    <div class="app-topbar">
+      <button class="app-back-start" type="button" aria-label="Back to Start">←</button>
+      <div class="app-title">Store</div>
+      <div class="app-page-indicator">1 / 3</div>
+    </div>
+    <div class="app-page-viewport"><section class="app-page current" data-page="0">
+  <div class="page-motion-group"><div class="page-kicker">Overview</div><h1 class="page-heading">Discover</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Classic Metro navigation used distinct motion families; Turnstile deliberately makes a change of space feel unmistakable.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>First group</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>Second group</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Third group</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="1">
+  <div class="page-motion-group"><div class="page-kicker">Details</div><h1 class="page-heading">Structure</h1></div>
+  <div class="page-motion-group"><p class="page-copy">The archived toolkit sets PlaneProjection.CenterOfRotationX = 0, so the page behaves like a rigid surface hinged to its left edge.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>Left-edge hinge</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>3D projection</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Direction-aware</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="2">
+  <div class="page-motion-group"><div class="page-kicker">Motion</div><h1 class="page-heading">Fast + fluid</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Forward navigation rotates the old page 0→+50° in 250 ms, then brings the new page -80→0° in 350 ms with ExponentialEase exponent 6.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>250 ms out</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>10 ms reveal</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>350 ms in</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section></div>
+    <div class="app-pager-controls">
+      <button class="app-pager-button app-page-prev" type="button" aria-label="Previous page" disabled>‹</button>
+      <button class="app-pager-button app-page-next" type="button" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+<div class="immersive-app app-message">
+  <div class="app-launch-surface" aria-hidden="true"></div>
+  <div class="immersive-app-splash"></div>
+  <div class="app-shell" data-current-page="0">
+    <div class="app-topbar">
+      <button class="app-back-start" type="button" aria-label="Back to Start">←</button>
+      <div class="app-title">Messaging</div>
+      <div class="app-page-indicator">1 / 3</div>
+    </div>
+    <div class="app-page-viewport"><section class="app-page current" data-page="0">
+  <div class="page-motion-group"><div class="page-kicker">Overview</div><h1 class="page-heading">Conversations</h1></div>
+  <div class="page-motion-group"><p class="page-copy">The outgoing page stays opaque almost to the end of its 250 ms rotation; the incoming page becomes visible almost immediately as it swings in.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>First group</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>Second group</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Third group</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="1">
+  <div class="page-motion-group"><div class="page-kicker">Details</div><h1 class="page-heading">Structure</h1></div>
+  <div class="page-motion-group"><p class="page-copy">The archived toolkit sets PlaneProjection.CenterOfRotationX = 0, so the page behaves like a rigid surface hinged to its left edge.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>Left-edge hinge</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>3D projection</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Direction-aware</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="2">
+  <div class="page-motion-group"><div class="page-kicker">Motion</div><h1 class="page-heading">Fast + fluid</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Forward navigation rotates the old page 0→+50° in 250 ms, then brings the new page -80→0° in 350 ms with ExponentialEase exponent 6.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>250 ms out</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>10 ms reveal</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>350 ms in</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section></div>
+    <div class="app-pager-controls">
+      <button class="app-pager-button app-page-prev" type="button" aria-label="Previous page" disabled>‹</button>
+      <button class="app-pager-button app-page-next" type="button" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+<div class="immersive-app app-people">
+  <div class="app-launch-surface" aria-hidden="true"></div>
+  <div class="immersive-app-splash"></div>
+  <div class="app-shell" data-current-page="0">
+    <div class="app-topbar">
+      <button class="app-back-start" type="button" aria-label="Back to Start">←</button>
+      <div class="app-title">People</div>
+      <div class="app-page-indicator">1 / 3</div>
+    </div>
+    <div class="app-page-viewport"><section class="app-page current" data-page="0">
+  <div class="page-motion-group"><div class="page-kicker">Overview</div><h1 class="page-heading">Contacts</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Backward navigation reverses the geometry: 0→-80° out, then +50→0° in.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>First group</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>Second group</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Third group</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="1">
+  <div class="page-motion-group"><div class="page-kicker">Details</div><h1 class="page-heading">Structure</h1></div>
+  <div class="page-motion-group"><p class="page-copy">The archived toolkit sets PlaneProjection.CenterOfRotationX = 0, so the page behaves like a rigid surface hinged to its left edge.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>Left-edge hinge</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>3D projection</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>Direction-aware</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section><section class="app-page" data-page="2">
+  <div class="page-motion-group"><div class="page-kicker">Motion</div><h1 class="page-heading">Fast + fluid</h1></div>
+  <div class="page-motion-group"><p class="page-copy">Forward navigation rotates the old page 0→+50° in 250 ms, then brings the new page -80→0° in 350 ms with ExponentialEase exponent 6.</p></div>
+  <div class="page-motion-group page-cards"><div class="page-card"><strong>250 ms out</strong><span>The page pivots around its left edge, matching CenterOfRotationX = 0.</span></div><div class="page-card"><strong>10 ms reveal</strong><span>Forward and backward navigation use different entry/exit angles.</span></div><div class="page-card"><strong>350 ms in</strong><span>Exponential easing makes the swing accelerate out and settle quickly in.</span></div></div>
+  <div class="page-motion-group page-hint">Use ← / → or the buttons to change pages · Esc returns to Start</div>
+</section></div>
+    <div class="app-pager-controls">
+      <button class="app-pager-button app-page-prev" type="button" aria-label="Previous page" disabled>‹</button>
+      <button class="app-pager-button app-page-next" type="button" aria-label="Next page">›</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="body-cell body-cell-right body-cell-clip3"></div></div>
+<div class="body-row body-cell-clip4"><div class="body-cell"></div><div class="body-cell body-cell-bottom"></div><div class="body-cell"></div></div>
+</div>
+<script>
+(function (launcher, pressed_tile, pressed_effect, last_pressed_tile)
+{
+  'use strict';
+  var active_app = null;
+  var active_tile = null;
+  var active_tile_geometry = null;
+  var page_transition_token = 0;
+  var returning_to_start = false;
+
+  /* Start/app chrome still uses the Win8 250 ms out rhythm.
+     Internal navigation uses the archived Microsoft Phone Toolkit turnstile. */
+  var PAGE_EXIT = 117;
+  var TURNSTILE_OUT = 250;
+  var TURNSTILE_IN = 350;
+  var TURNSTILE_EXPONENT = 6;
+
+
+  function HidePressedEffect()
+  {
+    if (pressed_tile)
+    {
+      pressed_tile.classList.remove('tile-pressed');
+      pressed_tile.classList.remove('tile-pressed-n');
+      pressed_tile.classList.remove('tile-pressed-e');
+      pressed_tile.classList.remove('tile-pressed-w');
+      pressed_tile.classList.remove('tile-pressed-s');
+      pressed_tile.classList.remove('tile-pressed-ne');
+      pressed_tile.classList.remove('tile-pressed-nw');
+      pressed_tile.classList.remove('tile-pressed-se');
+      pressed_tile.classList.remove('tile-pressed-sw');
+    }
+  }
+
+  function ShowPressedEffect()
+  {
+    HidePressedEffect();
+    if (pressed_tile)
+      pressed_tile.classList.add(pressed_effect);
+  }
+
+  function KillPressedEffect()
+  {
+    HidePressedEffect();
+    pressed_tile = null;
+  }
+
+  function OnPointerDown(evt)
+  {
+    KillPressedEffect();
+    last_pressed_tile = null;
+    pressed_tile = document.elementFromPoint(evt.clientX, evt.clientY);
+    while (pressed_tile && !pressed_tile.classList.contains('tile-square'))
+      pressed_tile = pressed_tile.parentElement;
+
+    if (pressed_tile)
+    {
+      launcher.setPointerCapture(evt.pointerId);
+      var tile_bounds = pressed_tile.getBoundingClientRect();
+      if (!(tile_bounds.width >= 1) || !(tile_bounds.height >= 1))
+      {
+        pressed_tile = null;
+        return;
+      }
+      last_pressed_tile = pressed_tile;
+      var sgn_x = 4 * (evt.clientX - tile_bounds.x) / tile_bounds.width - 2;
+      var sgn_y = 4 * (evt.clientY - tile_bounds.y) / tile_bounds.height - 2;
+      sgn_x = (sgn_x < -1 ? 'w' : sgn_x > 1 ? 'e' : '');
+      sgn_y = (sgn_y < -1 ? 'n' : sgn_y > 1 ? 's' : '');
+      pressed_effect = (sgn_x === '' && sgn_y === ''
+        ? 'tile-pressed'
+        : 'tile-pressed-' + sgn_y + sgn_x);
+      ShowPressedEffect();
+    }
+  }
+
+  function OnPointerUp() { KillPressedEffect(); }
+  function OnPointerCancel() { KillPressedEffect(); }
+
+  function StopAnimations(element)
+  {
+    if (!element || !element.getAnimations) return;
+    element.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+  }
+
+  function PageElements(page)
+  {
+    return Array.prototype.slice.call(page.querySelectorAll('.page-motion-group'));
+  }
+
+  function UpdatePager(app, index)
+  {
+    var shell = app.querySelector('.app-shell');
+    var pages = app.querySelectorAll('.app-page');
+    shell.dataset.currentPage = String(index);
+    shell.querySelector('.app-page-indicator').textContent = (index + 1) + ' / ' + pages.length;
+    shell.querySelector('.app-page-prev').disabled = index <= 0;
+    shell.querySelector('.app-page-next').disabled = index >= pages.length - 1;
+  }
+
+  function ResetPages(app)
+  {
+    StopAnimations(app);
+    var pages = app.querySelectorAll('.app-page');
+    pages.forEach(function (p, i)
+    {
+      p.classList.toggle('current', i === 0);
+      p.style.opacity = '';
+      p.style.transform = '';
+      p.style.transformOrigin = '';
+      PageElements(p).forEach(function (g)
+      {
+        g.style.opacity = '';
+        g.style.transform = '';
+      });
+    });
+    UpdatePager(app, 0);
+  }
+
+  /* Silverlight's ExponentialEase with Exponent=6.  Web Animations has no
+     matching built-in easing, so sample the actual curve into keyframes. */
+  function ExponentialProgress(t, easeIn)
+  {
+    var d = Math.exp(TURNSTILE_EXPONENT) - 1;
+    if (easeIn)
+      return (Math.exp(TURNSTILE_EXPONENT * t) - 1) / d;
+    return 1 - (Math.exp(TURNSTILE_EXPONENT * (1 - t)) - 1) / d;
+  }
+
+  function RotationFrames(from, to, easeIn)
+  {
+    var frames = [];
+    var samples = 28;
+    for (var i = 0; i <= samples; ++i)
+    {
+      var t = i / samples;
+      var p = ExponentialProgress(t, easeIn);
+      var angle = from + (to - from) * p;
+      frames.push({ offset: t, transform: 'rotateY(' + angle.toFixed(4) + 'deg)' });
+    }
+    return frames;
+  }
+
+  function TurnstileOut(page, direction, token)
+  {
+    /* Microsoft toolkit values:
+       ForwardOut  0 -> +50 deg / 250 ms / Exponential EaseIn(6)
+       BackwardOut 0 -> -80 deg / 250 ms / Exponential EaseIn(6) */
+    var to = direction > 0 ? 50 : -80;
+    page.style.transformOrigin = '0% 50%';
+    page.style.opacity = '1';
+    page.style.transform = 'rotateY(0deg)';
+
+    var rotate = page.animate(RotationFrames(0, to, true), {
+      duration: TURNSTILE_OUT,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+    var fade = page.animate([
+      { offset: 0, opacity: 1 },
+      { offset: 0.96, opacity: 1 },
+      { offset: 1, opacity: 0 }
+    ], {
+      duration: TURNSTILE_OUT,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+
+    return Promise.all([
+      rotate.finished.catch(function () {}),
+      fade.finished.catch(function () {})
+    ]).then(function () { return token === page_transition_token; });
+  }
+
+  function TurnstileIn(page, direction, token)
+  {
+    /* Microsoft toolkit values:
+       ForwardIn  -80 -> 0 deg / 350 ms / Exponential EaseOut(6)
+       BackwardIn +50 -> 0 deg / 350 ms / Exponential EaseOut(6) */
+    var from = direction > 0 ? -80 : 50;
+    page.style.transformOrigin = '0% 50%';
+    page.style.opacity = '1';
+    page.style.transform = 'rotateY(0deg)';
+
+    var rotate = page.animate(RotationFrames(from, 0, false), {
+      duration: TURNSTILE_IN,
+      easing: 'linear',
+      fill: 'both'
+    });
+    var fade = page.animate([
+      { offset: 0, opacity: 0 },
+      { offset: 10 / TURNSTILE_IN, opacity: 1 },
+      { offset: 1, opacity: 1 }
+    ], {
+      duration: TURNSTILE_IN,
+      easing: 'linear',
+      fill: 'both'
+    });
+
+    Promise.all([
+      rotate.finished.catch(function () {}),
+      fade.finished.catch(function () {})
+    ]).then(function ()
+    {
+      if (token !== page_transition_token) return;
+      try { rotate.commitStyles(); } catch (_) {}
+      try { fade.commitStyles(); } catch (_) {}
+      rotate.cancel();
+      fade.cancel();
+      page.style.transform = '';
+      page.style.opacity = '';
+      page.style.transformOrigin = '';
+    });
+  }
+
+  function ShowInitialPage(app)
+  {
+    /* v24 soft dissolve ------------------------------------------------------
+       The previous reveal still felt too forceful because the interface itself
+       slid in and each content group arrived on a stagger.  This version keeps
+       the shell launch as the only large motion event.  After the app reaches
+       full screen, the splash simply dissolves while the real interface fades
+       up almost in place.  No overshoot, no group stagger, no second "hit". */
+    ResetPages(app);
+
+    var splash = app.querySelector('.immersive-app-splash');
+    var shell = app.querySelector('.app-shell');
+    var page = app.querySelector('.app-page.current');
+
+    app.classList.add('cinematic-reveal');
+    app.classList.add('app-ready');
+
+    if (!Element.prototype.animate ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion)').matches))
+    {
+      app.classList.remove('cinematic-reveal');
+      return;
+    }
+
+    var animations = [];
+
+    /* Let the full-screen splash breathe for a moment, then dissolve slowly. */
+    if (splash)
+    {
+      animations.push(splash.animate([
+        { offset: 0.00, opacity: 1 },
+        { offset: 0.16, opacity: 1 },
+        { offset: 0.58, opacity: 0.58 },
+        { offset: 1.00, opacity: 0 }
+      ], {
+        duration: 460,
+        easing: 'cubic-bezier(0.33, 0, 0.2, 1)',
+        fill: 'both'
+      }));
+    }
+
+    /* Nearly static crossfade.  The 8px drift is only there to stop the new
+       interface from looking like a hard opacity swap; it is intentionally
+       below the threshold of being read as a separate slide animation. */
+    if (shell)
+    {
+      animations.push(shell.animate([
+        { offset: 0.00, opacity: 0, transform: 'translateX(8px)' },
+        { offset: 0.20, opacity: 0, transform: 'translateX(8px)' },
+        { offset: 0.68, opacity: 0.72, transform: 'translateX(2px)' },
+        { offset: 1.00, opacity: 1, transform: 'translateX(0)' }
+      ], {
+        duration: 520,
+        easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+        fill: 'both'
+      }));
+    }
+
+    Promise.all(animations.map(function (a)
+    {
+      return a.finished.catch(function () {});
+    })).then(function ()
+    {
+      animations.forEach(function (a) { a.cancel(); });
+      app.classList.remove('cinematic-reveal');
+      if (page)
+      {
+        page.style.opacity = '';
+        page.style.transform = '';
+      }
+    });
+  }
+
+  function NavigatePage(app, delta)
+  {
+    if (!app || returning_to_start) return;
+    var shell = app.querySelector('.app-shell');
+    var pages = Array.prototype.slice.call(app.querySelectorAll('.app-page'));
+    var current = Number(shell.dataset.currentPage || 0);
+    var next = current + delta;
+    if (next < 0 || next >= pages.length || next === current) return;
+
+    page_transition_token++;
+    var token = page_transition_token;
+    StopAnimations(app.querySelector('.app-page-viewport'));
+
+    var outgoing = pages[current];
+    var incoming = pages[next];
+
+    /* The original TransitionFrame runs Out completely before In. */
+    TurnstileOut(outgoing, delta, token).then(function (stillCurrent)
+    {
+      if (!stillCurrent || token !== page_transition_token) return;
+      outgoing.classList.remove('current');
+      outgoing.style.opacity = '';
+      outgoing.style.transform = '';
+      outgoing.style.transformOrigin = '';
+
+      incoming.classList.add('current');
+      UpdatePager(app, next);
+      TurnstileIn(incoming, delta, token);
+    });
+  }
+
+  /* v12 top-level launch ----------------------------------------------------
+     The v10 audit exposed the real defect: the transition proxy had no tile
+     artwork at all.  It was a single solid-colored full-screen face scaled down
+     to the tile rectangle, so the first animation frame necessarily looked like
+     a plain colored square.
+
+     v12 uses two distinct DOM surfaces, matching Turnstile's two states:
+       - outgoing tile clone: native tile size + real icon/label/shine
+       - incoming app clone: native screen size + real splash mark
+     Both surfaces pass through the SAME interpolated rectangle at the seam.
+     That preserves the source identity during the flip instead of replacing it
+     with a color swatch. */
+  /* Timing/easing reuse the archived Microsoft Windows Phone Toolkit values:
+     Out = 250 ms ExponentialEase EaseIn(6); In = 350 ms EaseOut(6).
+     The TOP-LEVEL connected flip does not reuse the toolkit's +50/-80 page
+     angles: those are for two unrelated pages and visibly jump when slowed.
+     Here the two proxy faces meet at the same DPR-safe near-edge-on plane. */
+  var SHELL_OUT = 250;
+  var SHELL_IN = 350;
+  var SHELL_FLIP_EXPONENT = 4;
+  /* The two proxy surfaces represent opposite faces of one physical flip.
+     v16 used a fixed +/-89.9deg seam.  At that angle the projected surface can
+     be close to a single CSS pixel and Chromium may quantize the last sliver
+     away for one compositor sample.  v18 keeps the DPR-aware edge angle introduced in v17 and also removes the two-phase compositor seam; v17 chose the edge angle from the seam
+     rectangle and devicePixelRatio so the visible edge never falls below a
+     small physical-pixel budget.  It still reads as edge-on, but is no longer
+     vulnerable to subpixel rasterization disappearing completely. */
+  var SHELL_EDGE_MIN_DEVICE_PX = 2.25;
+  var SHELL_EDGE_MAX_ANGLE = 89.8;
+  /* Keep source->destination geometry velocity continuous at the phase seam.
+     Both phases use the same ExponentialEase(6); with 250 ms out + 350 ms in,
+     splitting geometric travel by the duration ratio equalizes seam velocity. */
+  var SHELL_EDGE_PROGRESS = SHELL_OUT / (SHELL_OUT + SHELL_IN);
+
+  function ScreenElement()
+  {
+    return document.querySelector('.computer-screen');
+  }
+
+  function TileGeometry(tile)
+  {
+    var screen = ScreenElement();
+    var sb = screen.getBoundingClientRect();
+    var tb = tile.querySelector('.tile-face').getBoundingClientRect();
+    return {
+      tx: tb.left - sb.left,
+      ty: tb.top - sb.top,
+      tw: tb.width,
+      th: tb.height,
+      sw: sb.width,
+      sh: sb.height,
+      cx: (tb.left + tb.width / 2) - sb.left,
+      cy: (tb.top + tb.height / 2) - sb.top
+    };
+  }
+
+  function AccentColor(tile)
+  {
+    return getComputedStyle(tile.querySelector('.tile-face')).backgroundColor || '#1e90ff';
+  }
+
+  function FindClassWithPrefix(elt, prefix)
+  {
+    for (var i = 0; i < elt.classList.length; ++i)
+      if (elt.classList[i].indexOf(prefix) === 0)
+        return elt.classList[i];
+    return '';
+  }
+
+  function RectAt(g, p)
+  {
+    return {
+      x: g.tx * (1 - p),
+      y: g.ty * (1 - p),
+      w: g.tw + (g.sw - g.tw) * p,
+      h: g.th + (g.sh - g.th) * p
+    };
+  }
+
+  function ShellEdgeAngle(g)
+  {
+    /* For a Y-rotated rectangle, the dominant edge-on width is approximately
+       width*cos(angle).  Keep at least a couple of *device* pixels so Skia/
+       Chromium cannot round the entire face to zero coverage at the seam.
+
+       The 89.8deg cap is intentional: on the normal 1366px canvas this leaves
+       roughly a 2-3 CSS-pixel sliver at the hand-off, still visually edge-on.
+       On a narrow/zoomed canvas the acos term backs off a little farther. */
+    var seam = RectAt(g, SHELL_EDGE_PROGRESS);
+    var dpr = Math.max(1, window.devicePixelRatio || 1);
+    var minCssWidth = SHELL_EDGE_MIN_DEVICE_PX / dpr;
+    var ratio = minCssWidth / Math.max(1, seam.w);
+    ratio = Math.max(0.000001, Math.min(0.999999, ratio));
+    var angle = Math.acos(ratio) * 180 / Math.PI;
+    return Math.min(SHELL_EDGE_MAX_ANGLE, angle);
+  }
+
+  function TileTransformAt(g, p)
+  {
+    var r = RectAt(g, p);
+    var sx = r.w / g.tw;
+    var sy = r.h / g.th;
+    return 'translate3d(' + r.x.toFixed(3) + 'px,' + r.y.toFixed(3) + 'px,0) ' +
+      'scale3d(' + sx.toFixed(6) + ',' + sy.toFixed(6) + ',' + sx.toFixed(6) + ')';
+  }
+
+  function AppTransformAt(g, p)
+  {
+    var r = RectAt(g, p);
+    var sx = r.w / g.sw;
+    var sy = r.h / g.sh;
+    return 'translate3d(' + r.x.toFixed(3) + 'px,' + r.y.toFixed(3) + 'px,0) ' +
+      'scale3d(' + sx.toFixed(6) + ',' + sy.toFixed(6) + ',' + sx.toFixed(6) + ')';
+  }
+
+  function CreateMotionObject(stage, className, width, height)
+  {
+    var object = document.createElement('div');
+    object.className = 'shell-motion-object ' + className;
+    object.style.width = width.toFixed(3) + 'px';
+    object.style.height = height.toFixed(3) + 'px';
+
+    var hinge = document.createElement('div');
+    hinge.className = 'shell-motion-hinge';
+    var visual = document.createElement('div');
+    visual.className = 'shell-motion-visual';
+
+    hinge.appendChild(visual);
+    object.appendChild(hinge);
+    stage.appendChild(object);
+    return { object: object, hinge: hinge, visual: visual };
+  }
+
+  function CreateLaunchSurfaces(tile, app, geometry)
+  {
+    var screen = ScreenElement();
+    var g = geometry || TileGeometry(tile);
+
+    var stage = document.createElement('div');
+    stage.className = 'shell-launch-stage';
+    screen.appendChild(stage);
+
+    var tileParts = CreateMotionObject(stage, 'shell-tile-object', g.tw, g.th);
+    /* Do not use the first tile-* class: tile-square comes before tile-edge.
+       The visual variant is keyed by data-app, and the CSS pseudo-icons depend
+       on that exact class (tile-edge / tile-store / ...). */
+    var tileKind = 'tile-' + tile.getAttribute('data-app');
+    var tileVisual = document.createElement('div');
+    tileVisual.className = 'shell-tile-visual ' + tileKind;
+    var tileFace = tile.querySelector('.tile-face').cloneNode(true);
+    tileVisual.appendChild(tileFace);
+    tileParts.visual.appendChild(tileVisual);
+
+    var appParts = CreateMotionObject(stage, 'shell-app-object', g.sw, g.sh);
+    var appKind = 'app-' + tile.getAttribute('data-app');
+    var appVisual = document.createElement('div');
+    appVisual.className = 'shell-app-visual ' + appKind;
+    appVisual.style.backgroundColor = AccentColor(tile);
+    var splash = app.querySelector('.immersive-app-splash');
+    if (splash)
+      appVisual.appendChild(splash.cloneNode(true));
+    appParts.visual.appendChild(appVisual);
+
+    return {
+      stage: stage,
+      geometry: g,
+      tile: tileParts,
+      app: appParts
+    };
+  }
+
+  function ExpEaseIn(t)
+  {
+    var d = Math.exp(SHELL_FLIP_EXPONENT) - 1;
+    return (Math.exp(SHELL_FLIP_EXPONENT * t) - 1) / d;
+  }
+
+  function ExpEaseOut(t)
+  {
+    var d = Math.exp(SHELL_FLIP_EXPONENT) - 1;
+    return 1 - (Math.exp(SHELL_FLIP_EXPONENT * (1 - t)) - 1) / d;
+  }
+
+  /* v18: the top-level flip now runs on ONE compositor timeline.
+     v15-v17 still had two independent WAAPI phases joined through
+     Animation.finished -> Promise.then().  Even with opaque/DPR-safe faces,
+     Chromium could present a compositor sample after the outgoing effect had
+     ended but before the incoming effect was attached, creating a few-ms hole
+     when the animation was inspected at millisecond resolution.
+
+     Keep BOTH proxy faces alive for the whole 600 ms instead.  Their geometry,
+     hinge angle and alpha are sampled on one shared timeline.  Around the seam
+     there is a 12 ms overlap: the incoming face becomes paintable just
+     before the outgoing face crosses the backface boundary, so there is no
+     instant at which both surfaces are absent. */
+  var SHELL_TOTAL = SHELL_OUT + SHELL_IN;
+  var SHELL_SEAM_OVERLAP_MS = 12;
+  var SHELL_HIDDEN_ANGLE = 90.35;
+
+  function Clamp01(v)
+  {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function BuildContinuousShellFrames(parts, forward)
+  {
+    var g = parts.geometry;
+    var edgeAngle = ShellEdgeAngle(g);
+    var total = SHELL_TOTAL;
+    var overlap = Math.min(SHELL_SEAM_OVERLAP_MS, SHELL_OUT, SHELL_IN);
+    var tileGeometry = [];
+    var tileHinge = [];
+    var tileOpacity = [];
+    var appGeometry = [];
+    var appHinge = [];
+    var appOpacity = [];
+
+    /* One keyframe per millisecond makes the seam auditable at the exact scale
+       that exposed the bug, while 601 frames is still tiny for a one-shot UI
+       animation.  All six effects share the SAME document-timeline startTime. */
+    for (var ms = 0; ms <= total; ++ms)
+    {
+      var offset = ms / total;
+      var tileP, tileA, tileO;
+      var appP, appA, appO;
+
+      if (forward)
+      {
+        /* Outgoing tile: normal EaseIn to the edge, then continue a fraction
+           past 90deg during the overlap so backface-visibility retires it
+           naturally rather than display:none at the seam. */
+        if (ms <= SHELL_OUT)
+        {
+          var tOut = ms / SHELL_OUT;
+          var eOut = ExpEaseIn(tOut);
+          tileP = SHELL_EDGE_PROGRESS * eOut;
+          tileA = edgeAngle * eOut;
+        }
+        else
+        {
+          tileP = SHELL_EDGE_PROGRESS;
+          var tileRetire = Clamp01((ms - SHELL_OUT) / overlap);
+          tileA = edgeAngle + (SHELL_HIDDEN_ANGLE - edgeAngle) * tileRetire;
+        }
+        tileO = (ms <= SHELL_OUT + overlap ? 1 : 0);
+
+        /* Incoming app already exists before the seam but sits just behind the
+           90deg backface boundary and is transparent.  During the last 12 ms of
+           the outgoing phase it crosses onto the visible side.  At t=250 ms
+           both faces are +/-edgeAngle and fully opaque, so a raster/compositor
+           sample can never find an empty slot. */
+        appP = SHELL_EDGE_PROGRESS;
+        if (ms < SHELL_OUT)
+        {
+          var appReveal = Clamp01((ms - (SHELL_OUT - overlap)) / overlap);
+          appA = -SHELL_HIDDEN_ANGLE + (SHELL_HIDDEN_ANGLE - edgeAngle) * appReveal;
+          appO = (ms >= SHELL_OUT - overlap ? 1 : 0);
+        }
+        else
+        {
+          var tIn = (ms - SHELL_OUT) / SHELL_IN;
+          var eIn = ExpEaseOut(tIn);
+          appP = SHELL_EDGE_PROGRESS + (1 - SHELL_EDGE_PROGRESS) * eIn;
+          appA = -edgeAngle + edgeAngle * eIn;
+          appO = 1;
+        }
+      }
+      else
+      {
+        /* Exact time-reverse topology for app -> Start. */
+        if (ms <= SHELL_OUT)
+        {
+          var bOut = ms / SHELL_OUT;
+          var beOut = ExpEaseIn(bOut);
+          appP = 1 + (SHELL_EDGE_PROGRESS - 1) * beOut;
+          appA = -edgeAngle * beOut;
+        }
+        else
+        {
+          appP = SHELL_EDGE_PROGRESS;
+          var appRetire = Clamp01((ms - SHELL_OUT) / overlap);
+          appA = -edgeAngle - (SHELL_HIDDEN_ANGLE - edgeAngle) * appRetire;
+        }
+        appO = (ms <= SHELL_OUT + overlap ? 1 : 0);
+
+        tileP = SHELL_EDGE_PROGRESS;
+        if (ms < SHELL_OUT)
+        {
+          var tileReveal = Clamp01((ms - (SHELL_OUT - overlap)) / overlap);
+          tileA = SHELL_HIDDEN_ANGLE - (SHELL_HIDDEN_ANGLE - edgeAngle) * tileReveal;
+          tileO = (ms >= SHELL_OUT - overlap ? 1 : 0);
+        }
+        else
+        {
+          var bIn = (ms - SHELL_OUT) / SHELL_IN;
+          var beIn = ExpEaseOut(bIn);
+          tileP = SHELL_EDGE_PROGRESS * (1 - beIn);
+          tileA = edgeAngle * (1 - beIn);
+          tileO = 1;
+        }
+      }
+
+      tileGeometry.push({ offset: offset, transform: TileTransformAt(g, tileP) });
+      tileHinge.push({ offset: offset, transform: 'rotateY(' + tileA.toFixed(4) + 'deg)' });
+      tileOpacity.push({ offset: offset, opacity: tileO });
+      appGeometry.push({ offset: offset, transform: AppTransformAt(g, appP) });
+      appHinge.push({ offset: offset, transform: 'rotateY(' + appA.toFixed(4) + 'deg)' });
+      appOpacity.push({ offset: offset, opacity: appO });
+    }
+
+    return {
+      tileGeometry: tileGeometry,
+      tileHinge: tileHinge,
+      tileOpacity: tileOpacity,
+      appGeometry: appGeometry,
+      appHinge: appHinge,
+      appOpacity: appOpacity
+    };
+  }
+
+  function CreateAlignedAnimation(element, frames, startTime)
+  {
+    var effect = new KeyframeEffect(element, frames, {
+      duration: SHELL_TOTAL,
+      easing: 'linear',
+      fill: 'forwards'
+    });
+    var animation = new Animation(effect, document.timeline);
+    animation.play();
+    animation.startTime = startTime;
+    return animation;
+  }
+
+  function RunShellContinuous(parts, forward, onEdge)
+  {
+    var g = parts.geometry;
+    var frames = BuildContinuousShellFrames(parts, forward);
+
+    /* Never toggle display at the seam.  Both compositor layers exist from
+       first sample to last sample; only angle/backface/alpha decides which face
+       contributes pixels. */
+    parts.tile.object.style.display = 'block';
+    parts.app.object.style.display = 'block';
+    parts.tile.object.style.zIndex = forward ? '1' : '2';
+    parts.app.object.style.zIndex = forward ? '2' : '1';
+
+    if (forward)
+    {
+      parts.tile.object.style.transform = TileTransformAt(g, 0);
+      parts.tile.hinge.style.transform = 'rotateY(0deg)';
+      parts.tile.visual.style.opacity = '1';
+      parts.app.object.style.transform = AppTransformAt(g, SHELL_EDGE_PROGRESS);
+      parts.app.hinge.style.transform = 'rotateY(' + (-SHELL_HIDDEN_ANGLE) + 'deg)';
+      parts.app.visual.style.opacity = '0';
+    }
+    else
+    {
+      parts.app.object.style.transform = AppTransformAt(g, 1);
+      parts.app.hinge.style.transform = 'rotateY(0deg)';
+      parts.app.visual.style.opacity = '1';
+      parts.tile.object.style.transform = TileTransformAt(g, SHELL_EDGE_PROGRESS);
+      parts.tile.hinge.style.transform = 'rotateY(' + SHELL_HIDDEN_ANGLE + 'deg)';
+      parts.tile.visual.style.opacity = '0';
+    }
+
+    /* Force both layers into the render tree before assigning one common
+       future start time.  This removes the old Promise/compositor hand-off. */
+    parts.stage.offsetWidth;
+    var startTime = (document.timeline.currentTime || performance.now()) + 24;
+    var animations = [
+      CreateAlignedAnimation(parts.tile.object, frames.tileGeometry, startTime),
+      CreateAlignedAnimation(parts.tile.hinge, frames.tileHinge, startTime),
+      CreateAlignedAnimation(parts.tile.visual, frames.tileOpacity, startTime),
+      CreateAlignedAnimation(parts.app.object, frames.appGeometry, startTime),
+      CreateAlignedAnimation(parts.app.hinge, frames.appHinge, startTime),
+      CreateAlignedAnimation(parts.app.visual, frames.appOpacity, startTime)
+    ];
+
+    /* onEdge is retained for callers, but crucially it does not perform the
+       visual hand-off anymore. */
+    var edgeTimer = null;
+    if (onEdge)
+      edgeTimer = window.setTimeout(onEdge, 24 + SHELL_OUT);
+
+    return Promise.all(animations.map(function (a)
+    {
+      return a.finished.catch(function () {});
+    })).then(function ()
+    {
+      if (edgeTimer !== null) window.clearTimeout(edgeTimer);
+
+      if (forward)
+      {
+        parts.tile.object.style.transform = TileTransformAt(g, SHELL_EDGE_PROGRESS);
+        parts.tile.hinge.style.transform = 'rotateY(' + SHELL_HIDDEN_ANGLE + 'deg)';
+        parts.tile.visual.style.opacity = '0';
+        parts.app.object.style.transform = AppTransformAt(g, 1);
+        parts.app.hinge.style.transform = 'rotateY(0deg)';
+        parts.app.visual.style.opacity = '1';
+      }
+      else
+      {
+        parts.app.object.style.transform = AppTransformAt(g, SHELL_EDGE_PROGRESS);
+        parts.app.hinge.style.transform = 'rotateY(' + (-SHELL_HIDDEN_ANGLE) + 'deg)';
+        parts.app.visual.style.opacity = '0';
+        parts.tile.object.style.transform = TileTransformAt(g, 0);
+        parts.tile.hinge.style.transform = 'rotateY(0deg)';
+        parts.tile.visual.style.opacity = '1';
+      }
+
+      animations.forEach(function (a) { a.cancel(); });
+      parts.tile.object.style.zIndex = '';
+      parts.app.object.style.zIndex = '';
+    });
+  }
+
+  function RunShellForward(parts, onEdge)
+  {
+    return RunShellContinuous(parts, true, onEdge);
+  }
+
+  function RunShellBackward(parts, onEdge)
+  {
+    return RunShellContinuous(parts, false, onEdge);
+  }
+
+  function BeginReturnToStart()
+  {
+    if (!active_app || !active_tile)
+    {
+      active_tile_geometry = null;
+      returning_to_start = false;
+      return;
+    }
+
+    var app = active_app;
+    var tile = active_tile;
+
+    if (!Element.prototype.animate ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion)').matches))
+    {
+      launcher.classList.remove('hidden-launcher');
+      tile.classList.remove('shell-transition-source-hidden');
+      app.classList.remove('active-app');
+      app.classList.remove('shell-real-hidden');
+      app.style.zIndex = '';
+      launcher.style.zIndex = '';
+      active_app = null;
+      active_tile = null;
+      active_tile_geometry = null;
+      returning_to_start = false;
+      return;
+    }
+
+    tile.classList.add('shell-transition-source-hidden');
+    var parts = CreateLaunchSurfaces(tile, app, active_tile_geometry);
+    app.classList.add('shell-real-hidden');
+    parts.tile.object.style.display = 'none';
+    parts.app.object.style.display = 'block';
+    parts.app.object.style.transform = AppTransformAt(parts.geometry, 1);
+    parts.app.hinge.style.transform = 'rotateY(0deg)';
+    parts.app.visual.style.opacity = '1';
+
+    /* The 10 ms frame audit exposed a return-only compositing defect: while
+       the full-screen app proxy rotated away, Start was still display:none,
+       so the uncovered area showed the white page underneath.  At the edge
+       seam the entire purple Start screen then appeared in one frame.  Keep
+       Start present behind the outgoing proxy from t=0 instead.  The selected
+       source tile is already visibility:hidden, so this does not double-paint
+       the tile and makes the return the visual time-reverse of launch. */
+    launcher.classList.remove('hidden-launcher');
+    launcher.style.zIndex = '0';
+    app.style.zIndex = '1';
+
+    RunShellBackward(parts, function ()
+    {
+      /* No scene swap at the seam.  Start has been underneath the proxy for
+         the whole outgoing phase, so the edge-on handoff changes only faces. */
+    }).then(function ()
+    {
+      /* At this instant the cloned tile face is exactly at the saved tile rect.
+         Remove clone + reveal source in the same task, so no double image. */
+      parts.stage.remove();
+      tile.classList.remove('shell-transition-source-hidden');
+      launcher.classList.remove('hidden-launcher');
+      app.classList.remove('active-app');
+      app.classList.remove('shell-real-hidden');
+      app.style.zIndex = '';
+      launcher.style.zIndex = '';
+      active_app = null;
+      active_tile = null;
+      active_tile_geometry = null;
+      returning_to_start = false;
+    });
+  }
+
+  function ReturnToStart()
+  {
+    if (!active_app || !active_tile || returning_to_start) return;
+    returning_to_start = true;
+    page_transition_token++;
+    StopAnimations(active_app);
+    active_app.classList.remove('app-ready');
+    window.setTimeout(BeginReturnToStart, PAGE_EXIT);
+  }
+
+  function OnClick(evt)
+  {
+    var clicked_tile = document.elementFromPoint(evt.clientX, evt.clientY);
+    while (clicked_tile && !clicked_tile.hasAttribute('data-app'))
+      clicked_tile = clicked_tile.parentElement;
+
+    if (clicked_tile && clicked_tile === last_pressed_tile)
+    {
+      var immersive_app = document.querySelector('.app-' + clicked_tile.getAttribute('data-app'));
+      active_app = immersive_app;
+      active_tile = clicked_tile;
+      active_tile_geometry = TileGeometry(clicked_tile);
+      returning_to_start = false;
+
+      if (!Element.prototype.animate ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion)').matches))
+      {
+        immersive_app.classList.add('active-app');
+        launcher.classList.add('hidden-launcher');
+        ShowInitialPage(immersive_app);
+        return;
+      }
+
+      ResetPages(immersive_app);
+      immersive_app.classList.remove('app-ready');
+      immersive_app.classList.add('active-app');
+      immersive_app.classList.add('shell-real-hidden');
+      immersive_app.style.zIndex = '0';
+      launcher.style.zIndex = '1';
+
+      var parts = CreateLaunchSurfaces(clicked_tile, immersive_app, active_tile_geometry);
+      parts.tile.object.style.display = 'block';
+      parts.tile.object.style.transform = TileTransformAt(parts.geometry, 0);
+      parts.tile.hinge.style.transform = 'rotateY(0deg)';
+      parts.tile.visual.style.opacity = '1';
+      parts.app.object.style.display = 'none';
+      clicked_tile.classList.add('shell-transition-source-hidden');
+
+      RunShellForward(parts, function ()
+      {
+        /* Deliberately keep Start visible behind the edge-on/incoming proxy.
+           Revealing the real full-screen app here used to mask the 3D surface,
+           which is exactly what the 10x slow-motion audit exposed. */
+      }).then(function ()
+      {
+        /* Handoff only after the incoming proxy is fully front-facing.  The
+           real app is revealed and the Start screen removed in the same task,
+           so there is no flat full-screen layer underneath the flip. */
+        launcher.classList.add('hidden-launcher');
+        launcher.style.zIndex = '';
+        immersive_app.style.zIndex = '';
+        immersive_app.classList.remove('shell-real-hidden');
+        parts.stage.remove();
+        clicked_tile.classList.remove('shell-transition-source-hidden');
+        if (active_app === immersive_app && !returning_to_start)
+          ShowInitialPage(immersive_app);
+      });
+    }
+  }
+
+  launcher.onpointerdown = OnPointerDown;
+  launcher.onpointerup = OnPointerUp;
+  launcher.onpointercancel = OnPointerCancel;
+  launcher.onclick = OnClick;
+
+  document.querySelectorAll('.immersive-app').forEach(function (app)
+  {
+    app.querySelector('.app-back-start').addEventListener('click', function (evt)
+    {
+      evt.stopPropagation();
+      ReturnToStart();
+    }, false);
+    app.querySelector('.app-page-prev').addEventListener('click', function (evt)
+    {
+      evt.stopPropagation();
+      NavigatePage(app, -1);
+    }, false);
+    app.querySelector('.app-page-next').addEventListener('click', function (evt)
+    {
+      evt.stopPropagation();
+      NavigatePage(app, 1);
+    }, false);
+  });
+
+  document.addEventListener('keydown', function (evt)
+  {
+    if (evt.key === 'Escape')
+    {
+      ReturnToStart();
+      return;
+    }
+    if (!active_app || !active_app.classList.contains('app-ready')) return;
+    if (evt.key === 'ArrowLeft') NavigatePage(active_app, -1);
+    if (evt.key === 'ArrowRight') NavigatePage(active_app, 1);
+  }, false);
+})(document.querySelector('.immersive-launcher'));
+</script>
+<script>
+(function (elt)
+{
+  'use strict';
+  for (var i = 0; i < 6; ++i)
+    elt.innerHTML = elt.innerHTML + elt.innerHTML;
+})(document.querySelector('.tile-square').parentElement);
+</script>
+</body></html>
